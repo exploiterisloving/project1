@@ -1,0 +1,1230 @@
+-- ============================================
+--   🌧️ RAINFIELD HUB V2 | ULTIMATE EDITION
+--   Delta Executor | Full Optimized
+--   Fly • Speed • Noclip • TP • ESP • Blatant
+-- ============================================
+
+-- ══════════════════════════════════════════════
+--   SERVİSLER & DEĞİŞKENLER
+-- ══════════════════════════════════════════════
+local Players          = game:GetService("Players")
+local RunService       = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting         = game:GetService("Lighting")
+local TweenService     = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player    = Players.LocalPlayer
+local mouse     = player:GetMouse()
+local camera    = workspace.CurrentCamera
+
+-- Karakter güncelleme fonksiyonu
+local character, humanoid, rootPart
+local function updateCharacter()
+    character = player.Character or player.CharacterAdded:Wait()
+    humanoid  = character:WaitForChild("Humanoid")
+    rootPart  = character:WaitForChild("HumanoidRootPart")
+end
+updateCharacter()
+
+-- ══════════════════════════════════════════════
+--   RAINFIELD UI YÜKLEME
+-- ══════════════════════════════════════════════
+local Rayfield
+local function loadUI()
+    local success, err = pcall(function()
+        Rayfield = loadstring(game:HttpGet("https://sirius.menu/rainfield"))()
+    end)
+    
+    if not success or not Rayfield then
+        warn("Rainfield yüklenemedi, yedek deneniyor...")
+        pcall(function()
+            Rayfield = loadstring(game:HttpGet(
+                "https://raw.githubusercontent.com/shlexware/Orion/main/source"
+            ))()
+        end)
+    end
+    
+    if not Rayfield then
+        error("UI yüklenemedi! İnternet bağlantını kontrol et.")
+    end
+    return Rayfield
+end
+
+Rayfield = loadUI()
+
+-- ══════════════════════════════════════════════
+--   AYARLAR & DEĞERLER
+-- ══════════════════════════════════════════════
+local Settings = {
+    -- Speed
+    DefaultWalkSpeed = humanoid.WalkSpeed,
+    SpeedValue       = 50,
+    SpeedEnabled     = false,
+    
+    -- Fly
+    FlySpeed         = 60,
+    FlyEnabled       = false,
+    
+    -- Noclip
+    NoclipEnabled    = false,
+    
+    -- FOV
+    DefaultFOV       = camera.FieldOfView,
+    
+    -- FullBright
+    FullBrightEnabled = false,
+    DefaultAmbient    = Lighting.Ambient,
+    DefaultBrightness = Lighting.Brightness,
+    DefaultOutdoorAmbient = Lighting.OutdoorAmbient,
+    
+    -- Jump
+    InfiniteJumpEnabled = false,
+    JumpPower = 50,
+    
+    -- ESP
+    ESPEnabled = false,
+    ESPDistance = 500,
+    
+    -- Anti-AFK
+    AntiAFKEnabled = false,
+}
+
+-- ══════════════════════════════════════════════
+--   PENCERE OLUŞTUR
+-- ══════════════════════════════════════════════
+local Window = Rayfield:CreateWindow({
+    Name             = "🌧️ Rainfield Hub V2",
+    LoadingTitle     = "Ultimate Edition",
+    LoadingSubtitle  = "Tüm özellikler yükleniyor...",
+    ConfigurationSaving = { Enabled = false },
+    KeySystem        = false,
+})
+
+-- ══════════════════════════════════════════════
+--   TABLAR
+-- ══════════════════════════════════════════════
+local MainTab       = Window:CreateTab("⚡ Ana Menü",      4483362458)
+local MovementTab   = Window:CreateTab("🏃 Hareket",       4483362458)
+local VisualTab     = Window:CreateTab("👁️ Görsel",       4483362458)
+local TPTab         = Window:CreateTab("📍 Teleport",      4483362458)
+local BlatantTab    = Window:CreateTab("💀 Blatant",       4483362458)
+local MusicTab      = Window:CreateTab("🎵 Müzikler",      4483362458)
+local MiscTab       = Window:CreateTab("🔧 Çeşitli",       4483362458)
+local ScriptsTab    = Window:CreateTab("📜 Scriptler",     4483362458)
+local SettingsTab   = Window:CreateTab("⚙️ Ayarlar",       4483362458)
+
+-- ══════════════════════════════════════════════
+--   ANA MENÜ TABÜ
+-- ══════════════════════════════════════════════
+MainTab:CreateSection("📊 Hızlı Erişim")
+
+MainTab:CreateLabel("Hoş geldin, " .. player.Name .. "!")
+
+MainTab:CreateButton({
+    Name     = "⚡ Tüm Özellikleri Aç (Quick Start)",
+    Callback = function()
+        -- Speed + Fly + Noclip + FullBright
+        Settings.SpeedEnabled = true
+        humanoid.WalkSpeed = Settings.SpeedValue
+        
+        Settings.FullBrightEnabled = true
+        Lighting.Ambient = Color3.new(1, 1, 1)
+        Lighting.Brightness = 2
+        Lighting.OutdoorAmbient = Color3.new(1, 1, 1)
+        
+        Settings.InfiniteJumpEnabled = true
+        
+        Rayfield:Notify({
+            Title    = "⚡ Quick Start",
+            Content  = "Speed, FullBright, Infinite Jump aktif!",
+            Duration = 3,
+        })
+    end,
+})
+
+MainTab:CreateButton({
+    Name     = "🔄 Serveri Yenile (Rejoin)",
+    Callback = function()
+        game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, game.JobId, player)
+    end,
+})
+
+MainTab:CreateButton({
+    Name     = "🌐 Yeni Servera Geç (Server Hop)",
+    Callback = function()
+        local servers = game:GetService("HttpService"):JSONDecode(
+            game:GetService("HttpService"):GetAsync(
+                "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100"
+            )
+        )
+        
+        for _, server in pairs(servers.data) do
+            if server.id ~= game.JobId then
+                game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, server.id, player)
+                break
+            end
+        end
+    end,
+})
+
+-- ══════════════════════════════════════════════
+--   HAREKET TABÜ
+-- ══════════════════════════════════════════════
+
+-- ─── SPEED ────────────────────────────────────
+MovementTab:CreateSection("🏃 Speed Hack")
+
+local function setSpeed(enabled)
+    Settings.SpeedEnabled = enabled
+    humanoid.WalkSpeed = enabled and Settings.SpeedValue or Settings.DefaultWalkSpeed
+end
+
+MovementTab:CreateToggle({
+    Name         = "Speed Hack",
+    CurrentValue = false,
+    Flag         = "SpeedToggle",
+    Callback     = function(v) setSpeed(v) end,
+})
+
+MovementTab:CreateSlider({
+    Name         = "Hız Değeri",
+    Range        = {16, 500},
+    Increment    = 1,
+    CurrentValue = Settings.SpeedValue,
+    Flag         = "SpeedSlider",
+    Callback     = function(v)
+        Settings.SpeedValue = v
+        if Settings.SpeedEnabled then humanoid.WalkSpeed = v end
+    end,
+})
+
+-- ─── FLY ──────────────────────────────────────
+MovementTab:CreateSection("✈️ Fly")
+
+local flyConn = nil
+local flyBV, flyBG
+
+local function enableFly()
+    Settings.FlyEnabled = true
+    humanoid.PlatformStand = true
+
+    flyBV = Instance.new("BodyVelocity")
+    flyBV.Velocity  = Vector3.zero
+    flyBV.MaxForce  = Vector3.new(9e9, 9e9, 9e9)
+    flyBV.Parent    = rootPart
+
+    flyBG = Instance.new("BodyGyro")
+    flyBG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+    flyBG.P         = 9e4
+    flyBG.Parent    = rootPart
+
+    flyConn = RunService.Heartbeat:Connect(function()
+        if not Settings.FlyEnabled then return end
+        local cam = camera
+        local dir = Vector3.zero
+
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= cam.CFrame.LookVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= cam.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += cam.CFrame.RightVector end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space)       then dir += Vector3.new(0,1,0) end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.new(0,1,0) end
+
+        flyBV.Velocity = (dir.Magnitude > 0 and dir.Unit or dir) * Settings.FlySpeed
+        flyBG.CFrame   = cam.CFrame
+    end)
+end
+
+local function disableFly()
+    Settings.FlyEnabled    = false
+    humanoid.PlatformStand = false
+    if flyConn then flyConn:Disconnect() flyConn = nil end
+    if flyBV then flyBV:Destroy() flyBV = nil end
+    if flyBG then flyBG:Destroy() flyBG = nil end
+end
+
+MovementTab:CreateToggle({
+    Name         = "Fly (Uç)",
+    CurrentValue = false,
+    Flag         = "FlyToggle",
+    Callback     = function(v)
+        if v then enableFly() else disableFly() end
+    end,
+})
+
+MovementTab:CreateSlider({
+    Name         = "Uçuş Hızı",
+    Range        = {10, 300},
+    Increment    = 5,
+    CurrentValue = Settings.FlySpeed,
+    Flag         = "FlySpeedSlider",
+    Callback     = function(v) Settings.FlySpeed = v end,
+})
+
+-- ─── NOCLIP ───────────────────────────────────
+MovementTab:CreateSection("👻 Noclip")
+
+local noclipConn = nil
+
+local function enableNoclip()
+    Settings.NoclipEnabled = true
+    noclipConn = RunService.Stepped:Connect(function()
+        if not Settings.NoclipEnabled then return end
+        for _, p in ipairs(character:GetDescendants()) do
+            if p:IsA("BasePart") then p.CanCollide = false end
+        end
+    end)
+end
+
+local function disableNoclip()
+    Settings.NoclipEnabled = false
+    if noclipConn then noclipConn:Disconnect() noclipConn = nil end
+    for _, p in ipairs(character:GetDescendants()) do
+        if p:IsA("BasePart") then p.CanCollide = true end
+    end
+end
+
+MovementTab:CreateToggle({
+    Name         = "Noclip (Duvardan Geç)",
+    CurrentValue = false,
+    Flag         = "NoclipToggle",
+    Callback     = function(v)
+        if v then enableNoclip() else disableNoclip() end
+    end,
+})
+
+-- ─── INFINITE JUMP ────────────────────────────
+MovementTab:CreateSection("🦘 Infinite Jump")
+
+local infJumpConn = nil
+
+MovementTab:CreateToggle({
+    Name         = "Sonsuz Zıplama",
+    CurrentValue = false,
+    Flag         = "InfJumpToggle",
+    Callback     = function(v)
+        Settings.InfiniteJumpEnabled = v
+        if v then
+            infJumpConn = UserInputService.JumpRequest:Connect(function()
+                if Settings.InfiniteJumpEnabled then
+                    humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                end
+            end)
+        else
+            if infJumpConn then infJumpConn:Disconnect() infJumpConn = nil end
+        end
+    end,
+})
+
+MovementTab:CreateSlider({
+    Name         = "Zıplama Gücü",
+    Range        = {50, 300},
+    Increment    = 5,
+    CurrentValue = 50,
+    Flag         = "JumpPowerSlider",
+    Callback     = function(v)
+        Settings.JumpPower = v
+        humanoid.JumpPower = v
+    end,
+})
+
+-- ─── BUNNY HOP ────────────────────────────────
+MovementTab:CreateSection("🐰 Bunny Hop")
+
+local bunnyHopEnabled = false
+local bunnyHopConn = nil
+
+MovementTab:CreateToggle({
+    Name         = "Bunny Hop (Otomatik Zıpla)",
+    CurrentValue = false,
+    Flag         = "BunnyHopToggle",
+    Callback     = function(v)
+        bunnyHopEnabled = v
+        if v then
+            bunnyHopConn = RunService.Heartbeat:Connect(function()
+                if bunnyHopEnabled and humanoid.MoveDirection.Magnitude > 0 then
+                    humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                end
+            end)
+        else
+            if bunnyHopConn then bunnyHopConn:Disconnect() bunnyHopConn = nil end
+        end
+    end,
+})
+
+-- ══════════════════════════════════════════════
+--   GÖRSEL TABÜ
+-- ══════════════════════════════════════════════
+
+-- ─── FULLBRIGHT ───────────────────────────────
+VisualTab:CreateSection("💡 FullBright")
+
+local function setFullBright(enabled)
+    Settings.FullBrightEnabled = enabled
+    if enabled then
+        Lighting.Ambient = Color3.new(1, 1, 1)
+        Lighting.Brightness = 2
+        Lighting.OutdoorAmbient = Color3.new(1, 1, 1)
+        Lighting.FogEnd = 1e10
+    else
+        Lighting.Ambient = Settings.DefaultAmbient
+        Lighting.Brightness = Settings.DefaultBrightness
+        Lighting.OutdoorAmbient = Settings.DefaultOutdoorAmbient
+        Lighting.FogEnd = 100000
+    end
+end
+
+VisualTab:CreateToggle({
+    Name         = "FullBright (Her Yeri Aydınlat)",
+    CurrentValue = false,
+    Flag         = "FullBrightToggle",
+    Callback     = function(v) setFullBright(v) end,
+})
+
+-- ─── FOV CHANGER ──────────────────────────────
+VisualTab:CreateSection("🔭 FOV Changer")
+
+VisualTab:CreateSlider({
+    Name         = "FOV Değeri",
+    Range        = {30, 120},
+    Increment    = 1,
+    CurrentValue = 70,
+    Flag         = "FOVSlider",
+    Callback     = function(v) camera.FieldOfView = v end,
+})
+
+VisualTab:CreateButton({
+    Name     = "↩️ FOV Sıfırla",
+    Callback = function()
+        camera.FieldOfView = Settings.DefaultFOV
+        Rayfield:Notify({ Title = "FOV Sıfırlandı", Content = "Varsayılan değere döndü.", Duration = 2 })
+    end,
+})
+
+-- ─── ESP ──────────────────────────────────────
+VisualTab:CreateSection("👁️ ESP (Duvar Arkası Görüş)")
+
+local espEnabled = false
+local espBoxes = {}
+
+local function createESP(targetPlayer)
+    if targetPlayer == player then return end
+    if espBoxes[targetPlayer.Name] then return end
+    
+    local char = targetPlayer.Character
+    if not char then return end
+    
+    local box = Drawing.new("Square")
+    box.Visible = true
+    box.Color = Color3.new(1, 0, 0)
+    box.Thickness = 2
+    box.Transparency = 1
+    box.Filled = false
+    
+    local name = Drawing.new("Text")
+    name.Visible = true
+    name.Color = Color3.new(1, 1, 1)
+    name.Text = targetPlayer.Name
+    name.Size = 18
+    name.Center = true
+    name.Outline = true
+    
+    espBoxes[targetPlayer.Name] = { box = box, name = name, player = targetPlayer }
+end
+
+local function removeESP(playerName)
+    if espBoxes[playerName] then
+        espBoxes[playerName].box:Remove()
+        espBoxes[playerName].name:Remove()
+        espBoxes[playerName] = nil
+    end
+end
+
+local function updateESP()
+    for name, data in pairs(espBoxes) do
+        local char = data.player.Character
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            local hrp = char.HumanoidRootPart
+            local dist = (rootPart.Position - hrp.Position).Magnitude
+            
+            if dist <= Settings.ESPDistance then
+                local pos, onScreen = camera:WorldToViewportPoint(hrp.Position)
+                
+                if onScreen then
+                    data.box.Visible = true
+                    data.name.Visible = true
+                    
+                    local head = char:FindFirstChild("Head")
+                    local topPos = head and camera:WorldToViewportPoint(head.Position + Vector3.new(0, 1, 0)) or pos
+                    local bottomPos = camera:WorldToViewportPoint(hrp.Position - Vector3.new(0, 3, 0))
+                    
+                    local height = math.abs(topPos.Y - bottomPos.Y)
+                    local width = height / 2
+                    
+                    data.box.Size = Vector2.new(width, height)
+                    data.box.Position = Vector2.new(pos.X - width/2, pos.Y - height/2)
+                    
+                    data.name.Position = Vector2.new(pos.X, topPos.Y - 20)
+                    data.name.Text = data.player.Name .. " [" .. math.floor(dist) .. "m]"
+                else
+                    data.box.Visible = false
+                    data.name.Visible = false
+                end
+            else
+                data.box.Visible = false
+                data.name.Visible = false
+            end
+        else
+            data.box.Visible = false
+            data.name.Visible = false
+        end
+    end
+end
+
+local espConn = nil
+
+VisualTab:CreateToggle({
+    Name         = "ESP Aktif",
+    CurrentValue = false,
+    Flag         = "ESPToggle",
+    Callback     = function(v)
+        Settings.ESPEnabled = v
+        if v then
+            -- Tüm oyuncular için ESP oluştur
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= player then
+                    task.spawn(createESP, p)
+                end
+            end
+            
+            -- Sürekli güncelle
+            espConn = RunService.RenderStepped:Connect(updateESP)
+        else
+            -- ESP'leri kaldır
+            for name, _ in pairs(espBoxes) do
+                removeESP(name)
+            end
+            if espConn then espConn:Disconnect() espConn = nil end
+        end
+    end,
+})
+
+VisualTab:CreateSlider({
+    Name         = "ESP Mesafesi",
+    Range        = {100, 2000},
+    Increment    = 50,
+    CurrentValue = 500,
+    Flag         = "ESPDistSlider",
+    Callback     = function(v) Settings.ESPDistance = v end,
+})
+
+-- ─── THIRD PERSON ─────────────────────────────
+VisualTab:CreateSection("📷 3. Şahıs Kamera")
+
+VisualTab:CreateToggle({
+    Name         = "3. Şahıs Kamerayı Aç",
+    CurrentValue = false,
+    Flag         = "ThirdPersonToggle",
+    Callback     = function(v)
+        if v then
+            for _, p in ipairs(character:GetDescendants()) do
+                if p:IsA("BasePart") or p:IsA("Decal") then
+                    p.LocalTransparencyModifier = 0
+                end
+            end
+            player.CameraMode = Enum.CameraMode.Classic
+        else
+            player.CameraMode = Enum.CameraMode.Classic
+        end
+    end,
+})
+
+VisualTab:CreateSlider({
+    Name         = "Kamera Uzaklığı",
+    Range        = {5, 50},
+    Increment    = 1,
+    CurrentValue = 15,
+    Flag         = "CamDistSlider",
+    Callback     = function(v)
+        player.CameraMaxZoomDistance = v
+        player.CameraMinZoomDistance = v
+    end,
+})
+
+-- ─── SİS KALDIR ───────────────────────────────
+VisualTab:CreateSection("🌫️ Sis/Bulut Kaldır")
+
+VisualTab:CreateButton({
+    Name     = "Sisi Kaldır",
+    Callback = function()
+        Lighting.FogEnd = 1e10
+        for _, v in pairs(Lighting:GetChildren()) do
+            if v:IsA("Atmosphere") then v:Destroy() end
+        end
+        Rayfield:Notify({ Title = "🌫️ Sis Kaldırıldı", Content = "Görüş artırıldı!", Duration = 2 })
+    end,
+})
+
+-- ══════════════════════════════════════════════
+--   TELEPORT TABÜ
+-- ══════════════════════════════════════════════
+local savedLocations = {}
+local tpCounter      = 0
+local tpButtons      = {}
+
+TPTab:CreateSection("💾 Konum Kaydet")
+
+TPTab:CreateButton({
+    Name     = "📍 Mevcut Konumu Kaydet",
+    Callback = function()
+        tpCounter = tpCounter + 1
+        local tpName = "TP" .. tpCounter
+        local savedCF = rootPart.CFrame
+
+        table.insert(savedLocations, { name = tpName, cframe = savedCF })
+
+        local btn = TPTab:CreateButton({
+            Name     = "🚀 " .. tpName .. "  →  Işınlan",
+            Callback = function()
+                for _, loc in ipairs(savedLocations) do
+                    if loc.name == tpName then
+                        rootPart.CFrame = loc.cframe
+                        Rayfield:Notify({
+                            Title    = "📍 Işınlandı!",
+                            Content  = tpName .. " konumuna gidildi.",
+                            Duration = 2,
+                        })
+                        break
+                    end
+                end
+            end,
+        })
+
+        tpButtons[tpName] = btn
+        Rayfield:Notify({ Title = "✅ Kaydedildi", Content = tpName .. " oluşturuldu!", Duration = 3 })
+    end,
+})
+
+TPTab:CreateSection("🗑️ Konum Sil")
+
+TPTab:CreateInput({
+    Name                     = "Silinecek Konum (örn: TP2)",
+    PlaceholderText          = "TP1 / TP2 / TP3 ...",
+    RemoveTextAfterFocusLost = false,
+    Flag                     = "TPDeleteInput",
+    Callback                 = function() end,
+})
+
+TPTab:CreateButton({
+    Name     = "🗑️ Seçilen Konumu Sil",
+    Callback = function()
+        local val = Rayfield.Flags and Rayfield.Flags["TPDeleteInput"] or ""
+        if val == "" then
+            Rayfield:Notify({ Title = "⚠️ Boş", Content = "Konum adı gir.", Duration = 3 })
+            return
+        end
+
+        for i, loc in ipairs(savedLocations) do
+            if loc.name:lower() == val:lower() then
+                table.remove(savedLocations, i)
+                if tpButtons[loc.name] then
+                    pcall(function() tpButtons[loc.name]:Destroy() end)
+                    tpButtons[loc.name] = nil
+                end
+                Rayfield:Notify({ Title = "🗑️ Silindi", Content = loc.name .. " kaldırıldı.", Duration = 3 })
+                return
+            end
+        end
+        Rayfield:Notify({ Title = "❌ Bulunamadı", Content = "Konum yok.", Duration = 3 })
+    end,
+})
+
+TPTab:CreateButton({
+    Name     = "🧹 Tüm Konumları Sil",
+    Callback = function()
+        for _, btn in pairs(tpButtons) do pcall(function() btn:Destroy() end) end
+        savedLocations, tpButtons, tpCounter = {}, {}, 0
+        Rayfield:Notify({ Title = "🧹 Temizlendi", Content = "Tüm TP konumları silindi.", Duration = 3 })
+    end,
+})
+
+-- ══════════════════════════════════════════════
+--   BLATANT TABÜ
+-- ══════════════════════════════════════════════
+local nearbyTPList = {}
+local nearbyTPButtons = {}
+local scanRadius = 100
+
+BlatantTab:CreateSection("🎯 Oyuncu Tarayıcı & TP")
+
+BlatantTab:CreateSlider({
+    Name         = "Tarama Yarıçapı (metre)",
+    Range        = {10, 500},
+    Increment    = 10,
+    CurrentValue = 100,
+    Flag         = "ScanRadiusSlider",
+    Callback     = function(v) scanRadius = v end,
+})
+
+BlatantTab:CreateButton({
+    Name     = "🔍 Yakındaki Oyuncuları Tara",
+    Callback = function()
+        for _, btn in pairs(nearbyTPButtons) do pcall(function() btn:Destroy() end) end
+        nearbyTPButtons, nearbyTPList = {}, {}
+
+        local found = 0
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                local targetRoot = p.Character.HumanoidRootPart
+                local dist = (rootPart.Position - targetRoot.Position).Magnitude
+                if dist <= scanRadius then
+                    found = found + 1
+                    table.insert(nearbyTPList, { name = p.Name, player = p })
+
+                    local btn = BlatantTab:CreateButton({
+                        Name     = "🚀 " .. p.Name .. "  [" .. math.floor(dist) .. "m]",
+                        Callback = function()
+                            local t = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+                            if t then
+                                rootPart.CFrame = t.CFrame + Vector3.new(0, 3, 0)
+                                Rayfield:Notify({ Title = "🚀 Işınlandı!", Content = p.Name, Duration = 2 })
+                            end
+                        end,
+                    })
+                    nearbyTPButtons[p.Name] = btn
+                end
+            end
+        end
+
+        if found == 0 then
+            Rayfield:Notify({ Title = "🔍 Sonuç Yok", Content = "Oyuncu bulunamadı.", Duration = 3 })
+        else
+            Rayfield:Notify({ Title = "✅ Tarama Tamam", Content = found .. " oyuncu bulundu!", Duration = 3 })
+        end
+    end,
+})
+
+BlatantTab:CreateButton({
+    Name     = "🧹 Listeyi Temizle",
+    Callback = function()
+        for _, btn in pairs(nearbyTPButtons) do pcall(function() btn:Destroy() end) end
+        nearbyTPButtons, nearbyTPList = {}, {}
+        Rayfield:Notify({ Title = "🧹 Temizlendi", Content = "Liste sıfırlandı.", Duration = 2 })
+    end,
+})
+
+-- ─── CHAT ─────────────────────────────────────
+BlatantTab:CreateSection("💬 Chat")
+
+BlatantTab:CreateInput({
+    Name                     = "Gönderilecek Mesaj",
+    PlaceholderText          = "Mesajını yaz...",
+    RemoveTextAfterFocusLost = false,
+    Flag                     = "ChatInput",
+    Callback                 = function() end,
+})
+
+BlatantTab:CreateButton({
+    Name     = "📨 Mesajı Gönder",
+    Callback = function()
+        local msg = Rayfield.Flags and Rayfield.Flags["ChatInput"] or ""
+        if msg == "" then
+            Rayfield:Notify({ Title = "⚠️ Boş", Content = "Mesaj yaz!", Duration = 2 })
+            return
+        end
+        pcall(function()
+            ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+                :FindFirstChild("SayMessageRequest"):FireServer(msg, "All")
+        end)
+        Rayfield:Notify({ Title = "💬 Gönderildi", Content = msg, Duration = 2 })
+    end,
+})
+
+-- ══════════════════════════════════════════════
+--   MÜZİK TABÜ
+-- ══════════════════════════════════════════════
+local currentSound = nil
+local musicVolume = 0.5
+
+MusicTab:CreateSection("🎵 Müzik Çalar")
+
+MusicTab:CreateLabel("Müzik çalınca otomatik karakter üzerine eklenir.")
+
+-- ─── Ses Ayarları ─────────────────────────────
+MusicTab:CreateSlider({
+    Name         = "🔊 Ses Seviyesi",
+    Range        = {0, 1},
+    Increment    = 0.1,
+    CurrentValue = 0.5,
+    Flag         = "MusicVolumeSlider",
+    Callback     = function(v)
+        musicVolume = v
+        if currentSound then
+            currentSound.Volume = v
+        end
+    end,
+})
+
+-- ─── Müzik Fonksiyonları ──────────────────────
+local function playSound(soundId, soundName, looped)
+    -- Eski sesi durdur
+    if currentSound then
+        currentSound:Stop()
+        currentSound:Destroy()
+        currentSound = nil
+    end
+    
+    -- Yeni ses oluştur
+    local sound = Instance.new("Sound")
+    sound.Name = "RainfieldMusic"
+    sound.SoundId = "rbxassetid://" .. soundId
+    sound.Volume = musicVolume
+    sound.Looped = looped or false
+    sound.Parent = rootPart
+    
+    currentSound = sound
+    
+    -- Sesi çal
+    local success, err = pcall(function()
+        sound:Play()
+    end)
+    
+    if success then
+        Rayfield:Notify({
+            Title    = "🎵 Müzik Çalıyor",
+            Content  = soundName .. " başlatıldı!",
+            Duration = 3,
+        })
+    else
+        Rayfield:Notify({
+            Title    = "❌ Hata",
+            Content  = "Ses yüklenemedi: " .. tostring(err),
+            Duration = 3,
+        })
+    end
+end
+
+local function stopAllMusic()
+    if currentSound then
+        currentSound:Stop()
+        currentSound:Destroy()
+        currentSound = nil
+        Rayfield:Notify({
+            Title    = "⏹️ Durduruldu",
+            Content  = "Müzik durduruldu.",
+            Duration = 2,
+        })
+    else
+        Rayfield:Notify({
+            Title    = "ℹ️ Bilgi",
+            Content  = "Çalan müzik yok.",
+            Duration = 2,
+        })
+    end
+end
+
+-- ─── Müzikler ─────────────────────────────────
+MusicTab:CreateSection("🧹 Temizlik Sesleri")
+
+MusicTab:CreateButton({
+    Name     = "🧹 Süpürge Sesi (5 Dakika) - Rahatlatıcı",
+    Callback = function()
+        -- Süpürge/temizlik sesi ID (popüler bir ambient/cleaning sound)
+        playSound("1837849285", "Süpürge Sesi", false)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "💨 Elektrikli Süpürge Sesi",
+    Callback = function()
+        playSound("5708353984", "Elektrikli Süpürge", true)
+    end,
+})
+
+MusicTab:CreateSection("🎶 Phonk Müzikleri")
+
+MusicTab:CreateButton({
+    Name     = "🔥 Phonk - MONTAGEM (Drift)",
+    Callback = function()
+        -- Popüler phonk drift müziği
+        playSound("7549047045", "Phonk - Montagem", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "💀 Phonk - Shadow Lady",
+    Callback = function()
+        playSound("6911766512", "Phonk - Shadow Lady", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "🚗 Phonk - Brazilian Drift",
+    Callback = function()
+        playSound("7882658589", "Brazilian Phonk", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "👽 Phonk - Cowbell Warrior",
+    Callback = function()
+        playSound("8663942417", "Cowbell Warrior", true)
+    end,
+})
+
+MusicTab:CreateSection("🎧 Diğer Müzikler")
+
+MusicTab:CreateButton({
+    Name     = "😎 Chill Lofi Beat",
+    Callback = function()
+        playSound("5410086218", "Lofi Beat", true)
+    end,
+})
+
+MusicTab:CreateSection("🌧️ Rahatlatıcı Ambient Sesler")
+
+MusicTab:CreateButton({
+    Name     = "🌊 Okyanus Dalgaları (Sahil)",
+    Callback = function()
+        playSound("1845756489", "Okyanus Dalgaları", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "🌧️ Yağmur Sesi (Rahatlatıcı)",
+    Callback = function()
+        playSound("6506275782", "Yağmur Sesi", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "⛈️ Gök Gürültülü Yağmur (Fırtına)",
+    Callback = function()
+        playSound("3215203820", "Fırtınalı Yağmur", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "🔥 Kamp Ateşi (Çıtırtı)",
+    Callback = function()
+        playSound("7468204150", "Kamp Ateşi", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "🪵 Şömine Sesi (Isınma)",
+    Callback = function()
+        playSound("9113939301", "Şömine", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "🌲 Orman Sesleri (Kuşlar)",
+    Callback = function()
+        playSound("1848354536", "Orman Ambient", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "🌙 Gece Kriketleri (Doğa)",
+    Callback = function()
+        playSound("5708353984", "Gece Sesleri", true)
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "💨 Rüzgar Sesi (Meditasyon)",
+    Callback = function()
+        playSound("5708354188", "Rüzgar", true)
+    end,
+})
+
+-- ─── Kontroller ───────────────────────────────
+MusicTab:CreateSection("⏯️ Kontroller")
+
+MusicTab:CreateButton({
+    Name     = "⏹️ MÜZİĞİ DURDUR",
+    Callback = function()
+        stopAllMusic()
+    end,
+})
+
+MusicTab:CreateButton({
+    Name     = "🔄 Müziği Yeniden Başlat",
+    Callback = function()
+        if currentSound then
+            currentSound:Stop()
+            task.wait(0.1)
+            currentSound:Play()
+            Rayfield:Notify({ Title = "🔄 Yeniden Başlatıldı", Content = "Müzik baştan başladı!", Duration = 2 })
+        end
+    end,
+})
+
+-- ─── Özel Ses ID ──────────────────────────────
+MusicTab:CreateSection("🎹 Özel Ses Çal")
+
+MusicTab:CreateInput({
+    Name                     = "Ses ID'si Gir (Sadece numara)",
+    PlaceholderText          = "Örn: 1234567890",
+    RemoveTextAfterFocusLost = false,
+    Flag                     = "CustomSoundInput",
+    Callback                 = function() end,
+})
+
+MusicTab:CreateButton({
+    Name     = "▶️ Özel Sesi Çal",
+    Callback = function()
+        local soundId = Rayfield.Flags and Rayfield.Flags["CustomSoundInput"] or ""
+        if soundId == "" or not tonumber(soundId) then
+            Rayfield:Notify({ Title = "⚠️ Hata", Content = "Geçerli bir ses ID gir!", Duration = 3 })
+            return
+        end
+        playSound(soundId, "Özel Müzik", true)
+    end,
+})
+
+MusicTab:CreateLabel("💡 İpucu: Roblox ses ID'lerini roblox.com'dan bulabilirsin!")
+
+-- ══════════════════════════════════════════════
+--   ÇEŞİTLİ TABÜ
+-- ══════════════════════════════════════════════
+
+-- ─── ANTI-AFK ─────────────────────────────────
+MiscTab:CreateSection("💤 Anti-AFK")
+
+local antiAFKConn = nil
+
+MiscTab:CreateToggle({
+    Name         = "Anti-AFK (Otomatik Hareket)",
+    CurrentValue = false,
+    Flag         = "AntiAFKToggle",
+    Callback     = function(v)
+        Settings.AntiAFKEnabled = v
+        if v then
+            antiAFKConn = task.spawn(function()
+                while Settings.AntiAFKEnabled do
+                    local vChar = player.Character
+                    if vChar then
+                        vChar:FindFirstChildOfClass("Humanoid"):Move(Vector3.new(0,0,0), true)
+                    end
+                    task.wait(120) -- Her 2 dakikada bir
+                end
+            end)
+        end
+    end,
+})
+
+-- ─── PLATFORM BUILDER ─────────────────────────
+MiscTab:CreateSection("🧱 Platform Oluştur")
+
+local platformPart = nil
+
+MiscTab:CreateButton({
+    Name     = "➕ Ayakların Altına Platform",
+    Callback = function()
+        if platformPart then platformPart:Destroy() end
+        
+        platformPart = Instance.new("Part")
+        platformPart.Size = Vector3.new(10, 1, 10)
+        platformPart.Position = rootPart.Position - Vector3.new(0, 4, 0)
+        platformPart.Anchored = true
+        platformPart.Transparency = 0.5
+        platformPart.BrickColor = BrickColor.new("Bright blue")
+        platformPart.Material = Enum.Material.Neon
+        platformPart.Parent = workspace
+        
+        Rayfield:Notify({ Title = "🧱 Platform", Content = "Platform oluşturuldu!", Duration = 2 })
+    end,
+})
+
+MiscTab:CreateButton({
+    Name     = "❌ Platformu Kaldır",
+    Callback = function()
+        if platformPart then
+            platformPart:Destroy()
+            platformPart = nil
+            Rayfield:Notify({ Title = "❌ Kaldırıldı", Content = "Platform silindi.", Duration = 2 })
+        end
+    end,
+})
+
+-- ─── HİTBOX GENİŞLETİCİ ───────────────────────
+MiscTab:CreateSection("📦 Hitbox Genişletici")
+
+local hitboxSize = 10
+
+MiscTab:CreateSlider({
+    Name         = "Diğer Oyuncuların Hitbox Boyutu",
+    Range        = {2, 50},
+    Increment    = 1,
+    CurrentValue = 10,
+    Flag         = "HitboxSlider",
+    Callback     = function(v)
+        hitboxSize = v
+    end,
+})
+
+MiscTab:CreateButton({
+    Name     = "🎯 Hitbox'ları Genişlet",
+    Callback = function()
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                local hrp = p.Character.HumanoidRootPart
+                hrp.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
+                hrp.Transparency = 0.7
+                hrp.CanCollide = false
+            end
+        end
+        Rayfield:Notify({ Title = "📦 Genişletildi", Content = "Tüm hitbox'lar değiştirildi!", Duration = 3 })
+    end,
+})
+
+-- ══════════════════════════════════════════════
+--   SCRİPTLER TABÜ
+-- ══════════════════════════════════════════════
+ScriptsTab:CreateSection("🔴 Pressure")
+
+ScriptsTab:CreateButton({
+    Name     = "▶️ Fire Hub'ı Yükle",
+    Callback = function()
+        Rayfield:Notify({ Title = "⏳ Yükleniyor...", Content = "Fire Hub başlatılıyor!", Duration = 3 })
+        pcall(function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/InfernusScripts/Fire-Hub/main/Loader"))()
+        end)
+    end,
+})
+
+ScriptsTab:CreateSection("🟣 Retro Breach")
+
+ScriptsTab:CreateButton({
+    Name     = "▶️ Scripti Yükle",
+    Callback = function()
+        Rayfield:Notify({ Title = "⏳ Yükleniyor...", Content = "Retro Breach scripti başlatılıyor!", Duration = 3 })
+        pcall(function()
+            loadstring(game:HttpGet("https://pastebin.com/raw/4kGRhxEA"))()
+        end)
+    end,
+})
+
+ScriptsTab:CreateSection("🔵 Rivals")
+
+ScriptsTab:CreateButton({
+    Name     = "▶️ Rivals Scripti Yükle",
+    Callback = function()
+        Rayfield:Notify({ Title = "⏳ Yükleniyor...", Content = "Rivals scripti başlatılıyor!", Duration = 3 })
+        pcall(function()
+            loadstring(game:HttpGet("https://pastebin.com/raw/RZK9XdtH"))()
+        end)
+    end,
+})
+
+ScriptsTab:CreateLabel("Rivals oyunu için özel script.")
+
+ScriptsTab:CreateSection("🟢 Infinite Yield")
+
+ScriptsTab:CreateButton({
+    Name     = "▶️ Infinite Yield'i Yükle",
+    Callback = function()
+        Rayfield:Notify({ Title = "⏳ Yükleniyor...", Content = "Infinite Yield başlatılıyor!", Duration = 3 })
+        pcall(function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"))()
+        end)
+    end,
+})
+
+ScriptsTab:CreateLabel("Universal admin komutları - Tüm oyunlarda çalışır.")
+
+-- ══════════════════════════════════════════════
+--   AYARLAR TABÜ
+-- ══════════════════════════════════════════════
+SettingsTab:CreateSection("🔧 Genel")
+
+SettingsTab:CreateButton({
+    Name     = "♻️ Tüm Özellikleri Kapat",
+    Callback = function()
+        disableFly()
+        disableNoclip()
+        setSpeed(false)
+        setFullBright(false)
+        Settings.InfiniteJumpEnabled = false
+        Settings.ESPEnabled = false
+        
+        -- Müziği durdur
+        if currentSound then
+            currentSound:Stop()
+            currentSound:Destroy()
+            currentSound = nil
+        end
+        
+        Rayfield:Notify({ Title = "♻️ Sıfırlandı", Content = "Tüm özellikler kapatıldı.", Duration = 3 })
+    end,
+})
+
+SettingsTab:CreateButton({
+    Name     = "🗑️ UI'yı Kapat",
+    Callback = function()
+        Rayfield:Destroy()
+    end,
+})
+
+SettingsTab:CreateLabel("Kısayol: RightShift → UI Gizle/Göster")
+
+-- ══════════════════════════════════════════════
+--   KARAKTER YENİLEME
+-- ══════════════════════════════════════════════
+player.CharacterAdded:Connect(function(newChar)
+    updateCharacter()
+    
+    -- Müziği durdur
+    if currentSound then
+        currentSound:Stop()
+        currentSound:Destroy()
+        currentSound = nil
+    end
+    
+    Settings.FlyEnabled    = false
+    Settings.NoclipEnabled = false
+    Settings.SpeedEnabled  = false
+    
+    if flyConn    then flyConn:Disconnect()    flyConn    = nil end
+    if noclipConn then noclipConn:Disconnect() noclipConn = nil end
+    if infJumpConn then infJumpConn:Disconnect() infJumpConn = nil end
+end)
+
+-- ══════════════════════════════════════════════
+--   KISAYOL — RightShift
+-- ══════════════════════════════════════════════
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        Rayfield:Toggle()
+    end
+end)
+
+-- ══════════════════════════════════════════════
+--   YÜKLEME BİLDİRİMİ
+-- ══════════════════════════════════════════════
+Rayfield:Notify({
+    Title    = "🌧️ Rainfield Hub V2 Yüklendi!",
+    Content  = "Ultimate Edition — Tüm özellikler aktif!",
+    Duration = 5,
+})
+
+print([[
+════════════════════════════════════════════════
+  🌧️ RAINFIELD HUB V2 — ULTIMATE EDITION
+  Başarıyla yüklendi! 
+  
+  Özellikler:
+  ✅ Speed, Fly, Noclip, Infinite Jump
+  ✅ ESP, FullBright, FOV Changer
+  ✅ TP System, Player Scanner
+  ✅ Anti-AFK, Platform Builder, Hitbox Expander
+  ✅ Server Hop, Rejoin
+  ✅ Chat System
+  
+  Kısayol: RightShift → UI Aç/Kapat
+════════════════════════════════════════════════
+]])
